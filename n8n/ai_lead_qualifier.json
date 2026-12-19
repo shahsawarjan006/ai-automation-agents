@@ -1,0 +1,267 @@
+{
+  "name": "AI Lead Qualifier",
+  "nodes": [
+    {
+      "id": "d34557f1-38c3-5eab-a81d-323f158163f1",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## AI Lead Qualifier\nForm/ad leads POST to the webhook. Claude scores them (BANT), drafts a personal reply, logs to Google Sheets, alerts Slack for Hot leads and saves a Gmail draft for review.\n\nSetup: add an HTTP Header Auth credential named x-api-key with your Anthropic key, then connect Sheets, Slack and Gmail.",
+        "height": 260,
+        "width": 420
+      }
+    },
+    {
+      "id": "b5044ac9-ff83-56af-b040-671d43f63973",
+      "name": "New lead (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "6c8b07b5-64ff-5c87-aaae-53d0d741bc17",
+      "name": "Claude: qualify + draft reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: \"claude-sonnet-5-5\", max_tokens: 1500, system: \"Reply with valid JSON only.\", messages: [{ role: \"user\", content: \"Qualify this inbound lead for an AI automation agency. Return JSON keys: is_spam, need, budget, timeline, score (0-100), tier (Hot|Warm|Cold|Spam), reasons (array), suggested_service, reply_subject, reply_body (under 120 words, warm, specific). Lead: \" + JSON.stringify($json.body) }] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic",
+          "name": "Anthropic API key (x-api-key)"
+        }
+      }
+    },
+    {
+      "id": "dceee814-c73f-5280-a956-33593b3e0f04",
+      "name": "Parse result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const text = $json.content[0].text;\nconst data = JSON.parse(text.match(/\\{[\\s\\S]*\\}/)[0]);\nreturn [{ json: { ...$('New lead (webhook)').first().json.body ?? $('New lead (webhook)').first().json, ...data } }];"
+      }
+    },
+    {
+      "id": "fda2108e-68a0-5033-b79b-fe598ce054f1",
+      "name": "Not spam?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_spam }}",
+              "value2": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e07aa08a-4dde-5db9-9b52-027e2a32be59",
+      "name": "Add to CRM sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        -120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      }
+    },
+    {
+      "id": "136c6c0a-a657-580b-82d5-ae89770dacb9",
+      "name": "Hot lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.tier }}",
+              "value2": "Hot"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "27d250ca-d2e8-5e8d-884c-15c778393dc1",
+      "name": "Slack: alert sales",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        -220
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#sales"
+        },
+        "text": "=:fire: HOT lead {{$json.score}}/100 - {{$json.name}} ({{$json.company}}): {{$json.suggested_service}}. Budget {{$json.budget}}, timeline {{$json.timeline}}"
+      }
+    },
+    {
+      "id": "701c40cf-3032-50ff-b31a-bd73305c2167",
+      "name": "Gmail: save reply draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        80
+      ],
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.reply_subject }}",
+        "message": "={{ $json.reply_body }}",
+        "options": {
+          "sendTo": "={{ $json.email }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New lead (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Claude: qualify + draft reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: qualify + draft reply": {
+      "main": [
+        [
+          {
+            "node": "Parse result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse result": {
+      "main": [
+        [
+          {
+            "node": "Not spam?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not spam?": {
+      "main": [
+        [
+          {
+            "node": "Add to CRM sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to CRM sheet": {
+      "main": [
+        [
+          {
+            "node": "Hot lead?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail: save reply draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot lead?": {
+      "main": [
+        [
+          {
+            "node": "Slack: alert sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

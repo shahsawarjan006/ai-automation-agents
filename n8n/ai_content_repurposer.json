@@ -1,0 +1,277 @@
+{
+  "name": "AI Content Repurposer",
+  "nodes": [
+    {
+      "id": "d34557f1-38c3-5eab-a81d-323f158163f1",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## AI Content Repurposer\nEvery weekday morning: reads industry RSS, skips old or already-used stories, Claude writes LinkedIn, X thread, Facebook and a reel script, then drops them into a Google Sheet approval queue and pings Slack. A second workflow (or Buffer) publishes rows marked Approved.",
+        "height": 260,
+        "width": 420
+      }
+    },
+    {
+      "id": "d3d0cc91-5052-5ad3-a167-9af871bf6da1",
+      "name": "Every morning 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6faadae4-fdd2-52f7-b2cc-0153f328b013",
+      "name": "Read RSS feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://PASTE_RSS_FEED_URL"
+      }
+    },
+    {
+      "id": "e1ae2840-93f3-56ee-a419-27b1416e6f01",
+      "name": "Only last 24h",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "dateTime": [
+            {
+              "value1": "={{ $json.isoDate }}",
+              "operation": "after",
+              "value2": "={{ $now.minus({days:1}).toISO() }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "29e9fd3b-de11-578a-b31d-e853148505e9",
+      "name": "Skip already used",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "operation": "removeItemsRepeatedAcrossExecutions",
+        "dedupeValue": "={{ $json.link }}"
+      }
+    },
+    {
+      "id": "2482f88b-8bac-5671-bcf5-b7e562eee97d",
+      "name": "Claude: write posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: \"claude-sonnet-5-5\", max_tokens: 1500, system: \"Reply with valid JSON only.\", messages: [{ role: \"user\", content: \"You write social posts for an AI automation agency whose audience is small service-business owners. From this article return JSON keys: summary, linkedin (120-180 words, hook first), x_thread (array of 3-5 tweets), facebook (60-90 words, ends with a question), reel_script (array of {time, visual, voiceover}), image_prompt. Never invent statistics. Article: \" + $json.title + \"\\n\\n\" + ($json.contentSnippet || $json.content) }] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "anthropic",
+          "name": "Anthropic API key (x-api-key)"
+        }
+      }
+    },
+    {
+      "id": "eb98400d-6729-5161-bac6-4642394c8a91",
+      "name": "Parse posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const text = $json.content[0].text;\nconst data = JSON.parse(text.match(/\\{[\\s\\S]*\\}/)[0]);\nreturn [{ json: { ...$('Skip already used').first().json.body ?? $('Skip already used').first().json, ...data } }];"
+      }
+    },
+    {
+      "id": "6e283d7d-aaaf-50a7-bf5d-b95aae5a70eb",
+      "name": "Approval queue (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_SHEET_URL"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Approval queue"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "Pending approval",
+            "title": "={{ $json.title }}",
+            "link": "={{ $json.link }}",
+            "linkedin": "={{ $json.linkedin }}",
+            "x_thread": "={{ $json.x_thread.join('\\n---\\n') }}",
+            "facebook": "={{ $json.facebook }}",
+            "reel_script": "={{ JSON.stringify($json.reel_script) }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "2ce0baeb-53ae-5282-b28e-aeaa5f9f6645",
+      "name": "Slack: posts ready",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#content"
+        },
+        "text": "=:memo: New drafts ready to approve: {{ $json.title }}"
+      }
+    }
+  ],
+  "connections": {
+    "Every morning 7am": {
+      "main": [
+        [
+          {
+            "node": "Read RSS feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read RSS feed": {
+      "main": [
+        [
+          {
+            "node": "Only last 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only last 24h": {
+      "main": [
+        [
+          {
+            "node": "Skip already used",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip already used": {
+      "main": [
+        [
+          {
+            "node": "Claude: write posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: write posts": {
+      "main": [
+        [
+          {
+            "node": "Parse posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse posts": {
+      "main": [
+        [
+          {
+            "node": "Approval queue (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval queue (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Slack: posts ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

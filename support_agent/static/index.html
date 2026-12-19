@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SparkleClean - Chat with Sparky</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f1f5f9; display: grid; place-items: center; min-height: 100vh; }
+  .chat { width: min(420px, 96vw); height: 640px; background: #fff; border-radius: 16px; box-shadow: 0 10px 40px #0f172a22; display: flex; flex-direction: column; overflow: hidden; }
+  header { background: #0f766e; color: #fff; padding: 16px 20px; font-weight: 600; }
+  header small { display: block; font-weight: 400; opacity: .8; }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; line-height: 1.4; font-size: 14px; white-space: pre-wrap; }
+  .bot { background: #f1f5f9; align-self: flex-start; }
+  .me { background: #0f766e; color: #fff; align-self: flex-end; }
+  .tool { font: 11px ui-monospace, monospace; color: #64748b; align-self: flex-start; }
+  form { display: flex; border-top: 1px solid #e2e8f0; }
+  input { flex: 1; border: 0; padding: 14px; font-size: 14px; outline: none; }
+  button { border: 0; background: #0f766e; color: #fff; padding: 0 20px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="chat">
+  <header>Sparky · SparkleClean<small>Usually replies instantly</small></header>
+  <div id="log"><div class="msg bot">Hi! I'm Sparky 👋 Ask me about prices, areas we cover, or book a clean.</div></div>
+  <form id="f"><input id="t" placeholder="Type a message…" autocomplete="off"><button>Send</button></form>
+</div>
+<script>
+  let sid = null;
+  const log = document.getElementById('log');
+  const add = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; };
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    const t = document.getElementById('t'); const text = t.value.trim(); if (!text) return;
+    add('msg me', text); t.value = '';
+    const r = await fetch('/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session_id: sid, text }) });
+    const data = await r.json(); sid = data.session_id;
+    data.tool_calls.forEach(c => add('tool', `⚙ ${c.tool}(${JSON.stringify(c.input)})`));
+    add('msg bot', data.reply);
+  };
+</script>
+</body>
+</html>

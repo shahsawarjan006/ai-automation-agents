@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI automation agents demo</title>
+<meta name="claude:search" content="An interactive portfolio demo of three AI automation agents: a lead qualifier that scores and answers inbound leads, a content repurposer that turns an article into social posts, and a support chat bot that answers questions and books appointments. Visitors switch tabs, paste their own text or chat, and watch each agent work. Clean white editorial layout with red accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0ba);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#d5dde1,#2a3a43);--card:light-dark(#fff,#132027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--rule)}
+.tab0{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;margin-top:28px}
+header h1{font-size:clamp(34px,5vw,52px);margin:18px 0 10px;max-width:900px}
+header p{color:var(--mute);max-width:680px;margin:0 0 24px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:44px;font-weight:600;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+</style>
+<header><div class="wrap">
+  <span class="tab0">Live demo</span>
+  <h1>Three AI agents that do a business's routine work</h1>
+  <p>Try each one below. Paste your own text or chat with the bot. This page runs a lightweight demo engine in your browser; the production versions use Claude and connect to real CRMs, calendars, Sheets and Slack.</p>
+  <nav role="tablist">
+    <button role="tab" id="t-leads" aria-selected="true" data-v="leads">Lead qualifier</button>
+    <button role="tab" id="t-content" aria-selected="false" data-v="content">Content repurposer</button>
+    <button role="tab" id="t-support" aria-selected="false" data-v="support">Support &amp; booking bot</button>
+  </nav>
+</div></header>
+
+<style>
+main.wrap{padding-top:32px;padding-bottom:56px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.view h2{font-size:32px;margin-bottom:8px}
+.lede{color:var(--mute);margin:0 0 18px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+textarea,input[type=text]{width:100%;font-size:16px;border:1px solid var(--rule);background:var(--card);padding:12px;border-radius:4px}
+textarea{min-height:170px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--ink);color:var(--bg);border:0;padding:0 18px;min-height:44px;border-radius:4px;font-weight:600}
+.ghost{background:none;border:1px solid var(--rule);padding:0 14px;min-height:44px;border-radius:4px;font-size:14px}
+.out{background:var(--panel);padding:24px;border-radius:4px;min-height:420px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;font-size:13px;color:var(--mute)}
+.flow span{border:1px solid var(--rule);padding:4px 10px;border-radius:99px;background:var(--card)}
+.flow span.done{border-color:var(--slate);color:var(--slate)}
+.sample{font-size:12px;color:var(--mute);margin-top:10px}
+</style>
+<main class="wrap">
+
+<section class="view on" id="leads" role="tabpanel" aria-labelledby="t-leads">
+  <div>
+    <h2>Every lead scored and answered in seconds</h2>
+    <p class="lede">Filters spam, scores need, budget, timeline and authority, then drafts a personal reply. Hot leads would ping Slack.</p>
+    <label for="lname">Name</label><input type="text" id="lname" value="Rachel Moore">
+    <label for="lemail">Email</label><input type="text" id="lemail" value="rachel@brightpathdental.com">
+    <label for="lmsg">Message</label>
+    <textarea id="lmsg">We're a group of 4 dental clinics and our front desk is drowning in appointment calls and no-shows. We'd like an AI receptionist that can book, reschedule and send reminders. Budget is around $6-8k and we'd love to go live before March.</textarea>
+    <div class="row"><button class="btn" id="lgo">Qualify lead</button>
+      <button class="ghost" data-lead="0">Real estate lead</button><button class="ghost" data-lead="1">Vague lead</button><button class="ghost" data-lead="2">Spam</button></div>
+    <p class="sample">Sample leads are made up.</p>
+  </div>
+  <div class="out" id="lout" aria-live="polite"></div>
+</section>
+
+<section class="view" id="content" role="tabpanel" aria-labelledby="t-content">
+  <div>
+    <h2>One article becomes a week of posts</h2>
+    <p class="lede">Reads industry news, keeps only the facts in the article, and writes platform-native drafts into an approval queue.</p>
+    <label for="ctitle">Headline</label><input type="text" id="ctitle" value="Accounting teams still spend a day a week on manual data entry">
+    <label for="ctext">Article text</label>
+    <textarea id="ctext">Finance teams at mid-sized companies still spend roughly a day each week keying supplier invoices and receipts into accounting software, according to a study of 400 finance managers. Errors from manual entry were the top cause of late supplier payments. Teams using document AI to extract invoice data, with a human approving exceptions, cut processing time by more than half.</textarea>
+    <div class="row"><button class="btn" id="cgo">Write posts</button></div>
+    <p class="sample">Sample article is made up.</p>
+  </div>
+  <div class="out" id="cout" aria-live="polite"></div>
+</section>
+
+<style>
+.chat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:6px;height:560px}
+.chat .top{background:#0f766e;color:#fff;padding:14px 16px;font-weight:600;border-radius:6px 6px 0 0}
+.chat .top small{display:block;font-weight:400;opacity:.85}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:10px 13px;border-radius:12px;font-size:15px;line-height:1.4;white-space:pre-wrap}
+.b{background:var(--panel);align-self:flex-start}.u{background:#0f766e;color:#fff;align-self:flex-end}
+.tl{font:12px ui-monospace,Menlo,monospace;color:var(--mute);align-self:flex-start}
+#cf{display:flex;border-top:1px solid var(--rule)}
+#cf input{border:0;border-radius:0 0 0 6px}
+#cf button{border-radius:0 0 6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.side h3{font-size:15px;margin:18px 0 6px}
+.side ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+</style>
+<section class="view" id="support" role="tabpanel" aria-labelledby="t-support">
+  <div class="side">
+    <h2>Answers, quotes and books, day or night</h2>
+    <p class="lede">A website chat agent for a cleaning company. It answers only from the business's own FAQ, prices jobs, checks the area and calendar, books, and hands complaints to a person.</p>
+    <div class="chips" id="chips"></div>
+    <h3>Tools the agent can call</h3>
+    <ul><li>search_knowledge_base</li><li>check_postcode</li><li>quote_deep_clean</li><li>check_availability</li><li>book_appointment</li><li>escalate_to_human</li></ul>
+    <p class="sample">SparkleClean is a made-up business.</p>
+  </div>
+  <div class="chat">
+    <div class="top">Sparky · SparkleClean<small>Usually replies instantly</small></div>
+    <div id="log"></div>
+    <form id="cf"><input type="text" id="ci" placeholder="Ask about prices, areas, or book a clean" autocomplete="off" aria-label="Message"><button class="btn">Send</button></form>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--rule);padding:28px 0 40px;color:var(--mute);font-size:14px}
+footer b{color:var(--ink)}footer a{color:var(--slate)}
+.res h3{font-family:"Source Serif 4",Georgia,serif;font-size:22px;margin:0 0 4px}
+.score{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.score strong{font-family:"Source Serif 4",Georgia,serif;font-size:56px;line-height:1}
+.pill{font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px;color:#fff}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:10px 0 16px}.bar i{display:block;height:100%}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 12px;font-size:15px;margin:0 0 14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.reasons{margin:0 0 16px;padding-left:18px;font-size:15px}
+.mail{background:var(--card);border:1px solid var(--rule);padding:14px;border-radius:4px;white-space:pre-wrap;font-size:14px}
+.mail b{display:block;margin-bottom:8px}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.ptabs button{background:var(--card);border:1px solid var(--rule);min-height:40px;padding:0 12px;border-radius:4px;font-size:14px}
+.ptabs button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:600}
+.post{background:var(--card);border:1px solid var(--rule);padding:16px;border-radius:4px;white-space:pre-wrap;font-size:15px}
+.tw{border-bottom:1px solid var(--rule);padding:10px 0}.tw:last-child{border:0}
+.queue{font-size:13px;color:var(--slate);margin-top:12px;font-weight:600}
+</style>
+<footer><div class="wrap"><b>Shah Sawar J.</b> · AI automation · Python, Claude API, n8n, FastAPI · <a href="https://github.com/shahsawarjan006/ai-automation-agents">Code and n8n workflows on GitHub</a> · <a href="https://www.upwork.com/freelancers/~010ca1771866d8ec54">Hire me on Upwork</a></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- tabs ---------- */
+const views = ['leads','content','support'];
+function show(v){
+  if(!views.includes(v)) v='leads';
+  views.forEach(x=>{ $(x).classList.toggle('on',x===v); $('t-'+x).setAttribute('aria-selected',x===v); });
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{ location.hash=b.dataset.v; show(b.dataset.v); }));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* ---------- lead qualifier ---------- */
+const SAMPLES = [
+  {n:'Priya Shah',e:'priya.shah@northloopre.com',m:"We get about 300 leads a month from Zillow and our site. Agents are slow to follow up. Looking for something that texts new leads within 5 minutes, asks qualifying questions and books showings into our agents' calendars. Exploring options for Q2, budget not set yet."},
+  {n:'Tom',e:'tomj1987@gmail.com',m:'how much does a chatbot cost? just curious'},
+  {n:'Free SEO Backlinks',e:'promo@seo-deals-4u.biz',m:'Get 500 high DA backlinks for only $49!!! Click here to boost your ranking today'}
+];
+document.querySelectorAll('[data-lead]').forEach(b=>b.addEventListener('click',()=>{
+  const s=SAMPLES[b.dataset.lead]; $('lname').value=s.n; $('lemail').value=s.e; $('lmsg').value=s.m; qualify();
+}));
+function qualify(){
+  const name=$('lname').value.trim()||'there', email=$('lemail').value.trim().toLowerCase(), raw=$('lmsg').value, m=raw.toLowerCase();
+  const steps=['Spam filter','Extract BANT','Score','Draft reply','Write to CRM','Slack alert'];
+  if(['backlink','click here','crypto','!!!','guaranteed'].some(w=>m.includes(w)||email.includes(w))){
+    $('lout').innerHTML=`<div class="res"><div class="score"><strong>0</strong><span class="pill" style="background:#5b6670">Spam</span></div>
+      <p>Promotional content detected. Archived, no reply sent, nobody notified.</p>${flow(steps,1)}</div>`; return;
+  }
+  let score=0; const r=[];
+  if(['drowning','costing','slow','manual','hours','asap','no-shows','copying','miss'].some(w=>m.includes(w))){score+=25;r.push('Clear, costly pain point')}
+  const bud=raw.match(/[$£€]\s?\d[\d,]*\s?k?(\s?-\s?[$£€]?\d[\d,]*\s?k?)?/i); if(bud){score+=25;r.push('Budget stated ('+bud[0]+')')}
+  let tl=['asap','this week','before march','urgent','immediately','next month'].find(w=>m.includes(w));
+  if(tl){score+=20;r.push(`Short timeline ("${tl}")`)} else if(/q[1-4]/.test(m)){score+=10;tl=m.match(/q[1-4]/)[0].toUpperCase();r.push('Timeline within 6 months')}
+  const free=['gmail.com','yahoo.com','hotmail.com','outlook.com'].includes(email.split('@')[1]);
+  if(email.includes('@')&&!free){score+=15;r.push('Business email')}
+  const dm=/\b(we're|we are|our|we get|happy to pay)\b/.test(m); if(dm){score+=15;r.push('Speaks for the business')}
+  if(m.length<60) r.push('Very little detail');
+  const tier=score>=70?'Hot':score>=40?'Warm':'Cold', col={Hot:'#e3120b',Warm:'#b7791f',Cold:'#5b6670'}[tier];
+  const svc=m.includes('invoice')?'Invoice extraction to accounting':m.includes('leads')?'Speed-to-lead SMS qualifier':/appointment|book|call/.test(m)?'AI receptionist + booking':'AI chatbot';
+  const first=name.split(' ')[0];
+  const hook={'AI receptionist + booking':'an AI receptionist that books, reschedules and sends reminders in your existing system is exactly what we build',
+    'Invoice extraction to accounting':'we can have invoices read and pushed into your accounting software automatically, with a human check only on anything unusual',
+    'Speed-to-lead SMS qualifier':'an agent that texts every new lead within minutes, asks your qualifying questions and books straight into calendars is one of our most popular builds'}[svc]||'this sounds like a good fit for an AI agent';
+  const body=tier==='Cold'
+    ?`Hi ${first},\n\nThanks for reaching out! Simple FAQ chatbots start from a few hundred dollars and grow with integrations. Tell me a bit about your business and what it should handle, and I'll give you a straight estimate.\n\nBest,\nShah`
+    :`Hi ${first},\n\nThanks for the detail - ${hook}.\n\nCould we do a 20-minute call to map your current process? I'll follow up with a fixed quote.\n\nBest,\nShah`;
+  $('lout').innerHTML=`<div class="res">
+    <div class="score"><strong>${score}</strong><span>/100</span><span class="pill" style="background:${col}">${tier}</span></div>
+    <div class="bar"><i style="width:${score}%;background:${col}"></i></div>
+    <dl class="kv"><dt>Suggested</dt><dd>${esc(svc)}</dd><dt>Budget</dt><dd>${esc(bud?bud[0]:'Not stated')}</dd><dt>Timeline</dt><dd>${esc(tl||'Not stated')}</dd></dl>
+    <ul class="reasons">${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="mail"><b>Reply draft → ${esc(email||'lead')}</b>${esc(body)}</div>
+    ${tier==='Hot'?'<p class="queue">Slack #sales: Hot lead alert sent</p>':''}
+    ${flow(steps,tier==='Hot'?6:5)}</div>`;
+}
+function flow(steps,n){return `<div class="flow">${steps.map((s,i)=>`<span class="${i<n?'done':''}">${i<n?'✓ ':''}${s}</span>`).join('')}</div>`}
+$('lgo').addEventListener('click',qualify);
+
+/* ---------- content repurposer ---------- */
+let posts=null, cur='LinkedIn';
+function repurpose(){
+  const title=$('ctitle').value.trim().replace(/\.$/,'')||'Industry update';
+  const s=$('ctext').value.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  const key=s[0]||'', prob=(s[1]||'').replace(/^(Yet|But|However|And),?\s+(\w)/,(a,b,c)=>c.toUpperCase()), proof=s[2]||'';
+  const cta="DM 'AUDIT' for a free 15-minute automation audit.";
+  posts={
+    LinkedIn:`${title}.\n\n${key}\n\n${prob}\n\n${proof}\n\nYou don't need a big tech team to fix this. Start with one workflow, measure it for 30 days, then expand.\n\n${cta}\n\n#Automation #SmallBusiness #AI`,
+    X:[`${title}. Here's what it means for small businesses 🧵`,key,prob&&'The problem: '+prob,proof&&'What works: '+proof,'Start small: automate one workflow, measure, expand. '+cta].filter(Boolean).map(t=>t.slice(0,270)),
+    Facebook:`Quick one for business owners 👇\n\n${key} ${prob}\n\nAutomation doesn't have to be complicated. Often it's one small workflow that makes the difference. What's the most repetitive task in your week?`,
+    Reel:[['0-3s','Headline on screen',title+'.'],['3-12s','Owner buried in paperwork',prob||key],['12-24s','Screen recording of the automation',proof||key],['24-30s','Logo + CTA','DM AUDIT and we will show you where to start.']]
+  };
+  drawPosts();
+}
+function drawPosts(){
+  if(!posts) return;
+  let body;
+  if(cur==='X') body=posts.X.map((t,i)=>`<div class="tw"><b>${i+1}/${posts.X.length}</b> ${esc(t)}</div>`).join('');
+  else if(cur==='Reel') body=posts.Reel.map(([t,v,o])=>`<div class="tw"><b>${t}</b> · <i>${esc(v)}</i><br>${esc(o)}</div>`).join('');
+  else body=esc(posts[cur]);
+  $('cout').innerHTML=`<div class="ptabs">${['LinkedIn','X','Facebook','Reel'].map(k=>`<button aria-pressed="${k===cur}" data-p="${k}">${k==='X'?'X thread':k==='Reel'?'Reel script':k}</button>`).join('')}</div>
+    <div class="post">${body}</div><p class="queue">Added to approval queue · status: Pending approval</p>
+    ${flow(['Read RSS','Skip duplicates','Write drafts','Approval queue','Schedule'],4)}`;
+  $('cout').querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.p;drawPosts()}));
+}
+$('cgo').addEventListener('click',repurpose);
+
+/* ---------- support bot ---------- */
+const KB=[
+ ['Services and prices','Standard clean: £22 per hour, minimum 2 hours. Deep clean: from £150 for a one-bedroom flat, £220 for two bedrooms, £290 for three bedrooms. End of tenancy clean: from £180, with a 72-hour re-clean guarantee. Oven clean: £65 add-on, or £85 on its own. Carpet cleaning: £35 per room.'],
+ ['Areas covered','We cover Sheffield, Rotherham and Chesterfield. Postcodes S1 to S36, S60 to S66 and S40 to S45.'],
+ ['Opening hours','Cleaners work Monday to Saturday, 8am to 6pm. We do not clean on Sundays or bank holidays. Bookings need at least 24 hours notice.'],
+ ['Supplies','Our cleaners bring all products and equipment. We use eco-friendly, pet-safe products.'],
+ ['Cancellation policy','Free cancellation up to 24 hours before the clean. Cancellations with less than 24 hours notice are charged 50% of the booking value.'],
+ ['Payment','Payment is taken by card 24 hours after the clean is finished. We accept Visa, Mastercard and Amex. Regular customers can pay by direct debit.'],
+ ['Trust and safety','All cleaners are DBS checked, insured up to £5 million, and employed directly. You can request the same cleaner every visit.'],
+ ['Keys and access','You do not need to be home. Many customers leave a key in a lockbox or with a neighbour. Keys are stored securely and coded.']
+];
+const STOP=new Set('a an the and or of to for in on is are do does we you your our i it be can with at by from my me what how much clean cleans cleaning cleaner cleaners need'.split(' '));
+const tok=t=>(t.toLowerCase().match(/[a-z0-9£]+/g)||[]).filter(w=>!STOP.has(w));
+const SLOTS=['09:00','11:30','14:00','16:30'], HOL=['2026-12-25','2026-12-28','2027-01-01'];
+const pad=n=>String(n).padStart(2,'0'), iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const nice=s=>parse(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+let form={}, booking=false, refN=1042, tickN=301;
+const taken={};
+const covered=pc=>{const m=pc.toUpperCase().match(/^S(\d{1,2})/);return !!m&&[[1,36],[60,66],[40,45]].some(([a,b])=>+m[1]>=a&&+m[1]<=b)};
+function avail(day){
+  const d=parse(day), tom=new Date(); tom.setHours(0,0,0,0); tom.setDate(tom.getDate()+1);
+  if(d.getDay()===0) return {s:[],note:"We don't clean on Sundays."};
+  if(HOL.includes(day)) return {s:[],note:"That's a bank holiday, so we're closed."};
+  if(d<tom) return {s:[],note:'Bookings need 24 hours notice.'};
+  return {s:SLOTS.filter(x=>!(taken[day]||[]).includes(x))};
+}
+function dateFrom(t){
+  const m=t.match(/\d{4}-\d{2}-\d{2}/); if(m) return m[0];
+  const now=new Date();
+  if(t.includes('tomorrow')){now.setDate(now.getDate()+1);return iso(now)}
+  const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  for(let i=0;i<7;i++) if(t.includes(days[i])){let a=(i-now.getDay()+7)%7||7;now.setDate(now.getDate()+a);return iso(now)}
+  return null;
+}
+function brain(text){
+  const t=text.toLowerCase(), calls=[], call=(n,a)=>calls.push(`⚙ ${n}(${JSON.stringify(a)})`);
+  if(/complain|refund|damaged|broke|angry|terrible|manager|awful/.test(t)){call('escalate_to_human',{reason:'complaint'});return [`I'm really sorry about that. I've passed this straight to our team (ticket T-${tickN++}). Someone will reply within 1 working hour.`,calls]}
+  const pc=text.toUpperCase().match(/\bS\d{1,2}\s?\d?[A-Z]{0,2}\b/); if(pc) form.postcode=pc[0];
+  const ph=text.match(/(\+?\d[\d\s]{8,}\d)/); if(ph) form.phone=ph[1];
+  const nm=text.match(/(?:my name is|i'm|i am|name:)\s+([A-Za-z]+(?:\s[A-Z][a-z]+)?)/i); if(nm) form.name=nm[1].replace(/\b\w/g,c=>c.toUpperCase());
+  const d=dateFrom(t); if(d) form.day=d;
+  const tm=t.match(/\b(\d{1,2})[:.](\d{2})\b/); if(tm) form.time=pad(tm[1])+':'+tm[2];
+  ['deep clean','end of tenancy','standard clean','oven','carpet'].forEach(s=>{if(t.includes(s)) form.service=s[0].toUpperCase()+s.slice(1)});
+  if(t.includes('book')||booking){
+    booking=true;
+    if(pc){call('check_postcode',{postcode:form.postcode}); if(!covered(form.postcode)){booking=false;return [`Sorry, ${form.postcode} is outside our area (we cover Sheffield, Rotherham and Chesterfield).`,calls]}}
+    if(form.day&&!form.time){call('check_availability',{day:form.day});const a=avail(form.day);
+      if(!a.s.length){delete form.day;return [`No slots then. ${a.note} Could you try another day?`,calls]}
+      return [`On ${nice(form.day)} I have ${a.s.join(', ')}. Which suits you?`,calls]}
+    const need=['service','day','time','name','phone','postcode'].filter(k=>!form[k]);
+    const lab={service:'which service',day:'which day',time:'what time',name:'your name',phone:'a phone number',postcode:'your postcode'};
+    if(need.length) return ['Happy to book that! Could you tell me '+need.slice(0,3).map(k=>lab[k]).join(', ')+'?',calls];
+    if(!avail(form.day).s.includes(form.time)){delete form.time;return ['That slot is not available. Shall we pick another time?',calls]}
+    call('book_appointment',form); (taken[form.day]=taken[form.day]||[]).push(form.time);
+    const f=form; form={}; booking=false;
+    return [`You're booked! ✅ ${f.service} on ${nice(f.day)} at ${f.time}. Reference SC-${refN++}. We'll text ${f.phone} the day before.`,calls];
+  }
+  const bed=t.match(/(\d)\s*(?:bed|bedroom)/);
+  if(bed){const b=+bed[1],p={1:150,2:220,3:290}[b]||290+60*(b-3),ov=t.includes('oven');call('quote_deep_clean',{bedrooms:b,oven:ov});
+    return [`A deep clean for a ${b}-bedroom home is from £${p}${ov?' plus £65 for the oven':''}. Want me to book one?`,calls]}
+  if(pc){call('check_postcode',{postcode:form.postcode});return [covered(form.postcode)?`Good news, we cover ${form.postcode}! Would you like a quote or to book?`:`Sorry, ${form.postcode} is outside our area. We cover Sheffield, Rotherham and Chesterfield.`,calls]}
+  if(/^(hi|hello|hey)\b/.test(t)&&t.split(' ').length<=3) return ["Hi! I'm Sparky 👋 I can answer questions, give quotes or book you in. What do you need?",calls];
+  call('search_knowledge_base',{query:text});
+  const q=new Set(tok(text)); let best=null,bs=0;
+  KB.forEach(([h,b])=>{const w=tok(h+' '+b);const sc=w.filter(x=>q.has(x)).length+tok(h).filter(x=>q.has(x)).length*2;if(sc>bs){bs=sc;best=[h,b]}});
+  if(!best){call('escalate_to_human',{reason:'not in knowledge base'});return [`Good question. I don't want to guess, so I've asked the team (ticket T-${tickN++}). Someone will reply within 1 working hour.`,calls]}
+  const sents=best[1].split(/(?<=\.)\s+/), pick=sents.filter(s=>tok(s).some(w=>q.has(w))).slice(0,2);
+  return [(pick.length?pick:sents.slice(0,2)).join(' ')+`\n(from: ${best[0]})`,calls];
+}
+const log=$('log');
+const add=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight};
+function send(text){add('m u',text);const [r,calls]=brain(text);calls.forEach(c=>add('tl',c));setTimeout(()=>add('m b',r),250)}
+$('cf').addEventListener('submit',e=>{e.preventDefault();const v=$('ci').value.trim();if(!v)return;$('ci').value='';send(v)});
+const nextWd=()=>{const d=new Date();d.setDate(d.getDate()+3);while(d.getDay()===0||HOL.includes(iso(d)))d.setDate(d.getDate()+1);return iso(d)};
+const CH=['Do I need to be home?','How much for a 2 bedroom deep clean with oven?','Do you cover S11 8YA?',`Book a deep clean on ${nextWd()}`,'Do you clean offices?','The cleaner broke my vase, this is terrible'];
+$('chips').innerHTML=CH.map((c,i)=>`<button class="ghost" data-c="${i}">${esc(c)}</button>`).join('');
+$('chips').querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>send(CH[b.dataset.c])));
+add('m b',"Hi! I'm Sparky 👋 Ask me about prices, areas we cover, or book a clean.");
+
+qualify(); repurpose();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#lname,#lemail,#lmsg,#ctitle,#ctext').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

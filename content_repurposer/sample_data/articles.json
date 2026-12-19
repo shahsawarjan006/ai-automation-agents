@@ -1,0 +1,18 @@
+[
+  {
+    "id": "a1",
+    "source": "Industry News (sample)",
+    "title": "Small businesses that answer leads within 5 minutes convert far more often",
+    "link": "https://example.com/speed-to-lead",
+    "published": "2026-12-17",
+    "text": "A new survey of 1,200 small service businesses found that companies responding to inbound enquiries within five minutes were significantly more likely to win the job than those replying after an hour. Yet most respondents said their average response time was more than four hours, mainly because enquiries arrive in the evening or while staff are busy with customers. Owners who had introduced automated first responses, such as instant SMS or AI chat, reported higher booking rates and less time spent chasing cold leads. The report recommends businesses measure response time as a core sales metric."
+  },
+  {
+    "id": "a2",
+    "source": "Industry News (sample)",
+    "title": "Accounting teams still spend a day a week on manual data entry",
+    "link": "https://example.com/manual-data-entry",
+    "published": "2026-12-16",
+    "text": "Finance teams at mid-sized companies still spend roughly a day each week keying supplier invoices and receipts into accounting software, according to a study of 400 finance managers. Errors from manual entry were the top cause of late supplier payments. Teams using document AI to extract invoice data, with a human approving exceptions, cut processing time by more than half. Respondents said the biggest barrier was not cost but uncertainty about where to start."
+  }
+]

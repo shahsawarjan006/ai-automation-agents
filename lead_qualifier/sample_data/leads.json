@@ -1,0 +1,42 @@
+[
+  {
+    "id": "L-1001",
+    "name": "Rachel Moore",
+    "email": "rachel@brightpathdental.com",
+    "company": "BrightPath Dental (4 clinics)",
+    "source": "Website contact form",
+    "message": "Hi, we're a group of 4 dental clinics and our front desk is drowning in appointment calls and no-shows. We'd like an AI receptionist that can book, reschedule and send reminders, connected to Dentrix. Budget is around $6-8k and we'd love to go live before March. Can we talk this week?"
+  },
+  {
+    "id": "L-1002",
+    "name": "Tom",
+    "email": "tomj1987@gmail.com",
+    "company": "",
+    "source": "Website contact form",
+    "message": "how much does a chatbot cost? just curious"
+  },
+  {
+    "id": "L-1003",
+    "name": "Priya Shah",
+    "email": "priya.shah@northloopre.com",
+    "company": "North Loop Realty",
+    "source": "LinkedIn ad",
+    "message": "We get about 300 leads a month from Zillow and our site. Agents are slow to follow up. Looking for something that texts new leads within 5 minutes, asks qualifying questions and books showings into our agents' calendars. Exploring options for Q2, budget not set yet."
+  },
+  {
+    "id": "L-1004",
+    "name": "Marcus Lee",
+    "email": "marcus@lee-logistics.co.uk",
+    "company": "Lee Logistics Ltd",
+    "source": "Referral",
+    "message": "Our ops team spends 20 hours a week copying data from supplier PDF invoices into Xero. Need this automated ASAP, it's costing us. Happy to pay for a quick win, £3k-£5k."
+  },
+  {
+    "id": "L-1005",
+    "name": "Free SEO Backlinks",
+    "email": "promo@seo-deals-4u.biz",
+    "company": "SEO Deals",
+    "source": "Website contact form",
+    "message": "Get 500 high DA backlinks for only $49!!! Click here to boost your ranking today"
+  }
+]
